@@ -16,6 +16,9 @@
 
 package org.springframework.boot.micrometer.tracing.brave.autoconfigure;
 
+import java.nio.charset.StandardCharsets;
+
+import com.google.protobuf.InvalidProtocolBufferException;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.observation.DefaultMeterObservationHandler;
 import io.micrometer.observation.Observation;
@@ -26,6 +29,7 @@ import io.micrometer.registry.otlp.OtlpMeterRegistry;
 import io.micrometer.registry.otlp.OtlpMetricsSender;
 import io.micrometer.tracing.Tracer;
 import io.micrometer.tracing.handler.TracingAwareMeterObservationHandler;
+import io.opentelemetry.proto.collector.metrics.v1.ExportMetricsServiceRequest;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -155,11 +159,26 @@ class OtlpExemplarsAutoConfigurationTests {
 
 		@Override
 		public void send(Request request) throws Exception {
-			this.request = request.toString();
+			this.request = toString(request);
 		}
 
 		String getOtlpRequest() {
 			return this.request;
+		}
+
+		private String toString(Request request) {
+			return "OtlpMetricsSender.Request for address: " + request.getAddress() + ", headers: "
+					+ request.getHeaders() + ", compressionMode: " + request.getCompressionMode() + ", metricsData:\n"
+					+ readableMetricsData(request.getMetricsData());
+		}
+
+		private String readableMetricsData(byte[] metricsData) {
+			try {
+				return ExportMetricsServiceRequest.parseFrom(metricsData).toString();
+			}
+			catch (InvalidProtocolBufferException ignored) {
+				return new String(metricsData, StandardCharsets.UTF_8);
+			}
 		}
 
 	}

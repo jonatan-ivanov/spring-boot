@@ -43,6 +43,9 @@ dependencies {
 	testImplementation("io.micrometer:micrometer-registry-prometheus")
 	testImplementation("io.prometheus:prometheus-metrics-exposition-formats")
 	testImplementation("io.micrometer:micrometer-registry-otlp")
+	// some proto are marked alpha, hence the alpha version
+	// metrics proto is what we use in tests and it is marked stable
+	testImplementation("io.opentelemetry.proto:opentelemetry-proto:1.11.0-alpha")
 
 	testRuntimeOnly("ch.qos.logback:logback-classic")
 }
