@@ -277,7 +277,10 @@ class OtlpMetricsExportAutoConfigurationTests {
 	private void assertHasCustomMetricsSender(AssertableApplicationContext context) {
 		assertThat(context).hasSingleBean(OtlpMeterRegistry.class);
 		OtlpMeterRegistry registry = context.getBean(OtlpMeterRegistry.class);
-		assertThat(registry).extracting("metricsSender")
+		assertThat(registry).extracting("otlpHttpMetricExporter")
+			.extracting("delegate")
+			.extracting("httpSender")
+			.extracting("otlpMetricsSender")
 			.satisfies((sender) -> assertThat(sender).isSameAs(CustomMetricsSenderConfiguration.customMetricsSender));
 	}
 
